@@ -1,0 +1,46 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total }}</div>
+        <div class="stat-label">Hospitals</div>
+        <a href="{{ url_for('admin.hospitals') }}">View all →</a>
+    </div>
+    <div class="stat-card {{ 'stat-warn' if stats.no_coords }}">
+        <div class="stat-number">{{ stats.no_coords }}</div>
+        <div class="stat-label">Missing coordinates</div>
+        <a href="{{ url_for('admin.hospitals', filter='no_coords') }}">Fix these →</a>
+    </div>
+    <div class="stat-card {{ 'stat-warn' if stats.no_airport }}">
+        <div class="stat-number">{{ stats.no_airport }}</div>
+        <div class="stat-label">Missing airport</div>
+        <a href="{{ url_for('admin.hospitals', filter='no_airport') }}">Fix these →</a>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.no_pic }}</div>
+        <div class="stat-label">Missing picture</div>
+        <a href="{{ url_for('admin.hospitals', filter='no_pic') }}">View →</a>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.jci }}</div>
+        <div class="stat-label">JCI accredited</div>
+        <a href="{{ url_for('admin.hospitals', filter='jci') }}">View →</a>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.airports }}</div>
+        <div class="stat-label">Airports in database</div>
+    </div>
+</div>
+
+{% if stats.no_coords or stats.no_airport %}
+<article class="admin-tip">
+    <strong>Tip:</strong> hospitals without coordinates or an airport can't show a map marker or
+    a default arrival airport for flights. Open one from “Missing coordinates”, click
+    <em>Look up from address</em>, then <em>Suggest airports</em>, check the values and save.
+</article>
+{% endif %}
+{% endblock %}

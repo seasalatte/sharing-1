@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "partials/_icons.html" import icon %}
+{% block title %}History{% endblock %}
+
+{% block content %}
+<div class="detail">
+
+    <div class="page-head">
+        <h1>Your history</h1>
+        <p>Only you can see this. We keep the hospitals you open, your searches and your flight searches
+           (airports and dates only, never prices) to personalise your recommendations.</p>
+    </div>
+
+    <nav class="tabs" aria-label="History sections">
+        <a class="tab {{ 'active' if tab == 'views' }}" href="{{ url_for('history.history_page', tab='views') }}">Recently viewed <span class="tab-count">{{ counts.views }}</span></a>
+        <a class="tab {{ 'active' if tab == 'searches' }}" href="{{ url_for('history.history_page', tab='searches') }}">Searches <span class="tab-count">{{ counts.searches }}</span></a>
+        <a class="tab {{ 'active' if tab == 'flights' }}" href="{{ url_for('history.history_page', tab='flights') }}">Flights <span class="tab-count">{{ counts.flights }}</span></a>
+    </nav>
+
+    <section class="card">
+        {% if tab == 'views' %}
+            {% if hospitals %}
+                <div class="h-list">{% include "partials/_hospital_list.html" %}</div>
+            {% else %}
+                <div class="empty-state"><p><strong>No hospitals viewed yet.</strong></p>
+                    <p>Hospitals you open will appear here and help us recommend similar ones.</p>
+                    <a class="btn btn-outline" href="{{ url_for('search_hospitals') }}">Find a hospital</a></div>
+            {% endif %}
+
+        {% elif tab == 'searches' %}
+            {% if searches %}
+                {% for s in searches %}
+                <div class="history-row">
+                    <div><strong>{{ s.label }}</strong><div class="muted small">{{ s.when }}</div></div>
+                    <a class="btn btn-outline btn-sm" href="{{ s.url }}">Search again {{ icon('arrow', 14) }}</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p><strong>No searches yet.</strong></p>
+                    <p>Searches you make with a keyword or filter are listed here.</p></div>
+            {% endif %}
+
+        {% else %}
+            {% if flights %}
+                {% for f in flights %}
+                <div class="history-row">
+                    <div>
+                        <strong>{{ f.origin }} → {{ f.destination }}</strong>
+                        <div class="muted small">
+                            {{ f.depart }}{% if f.ret %} → {{ f.ret }} (round trip){% else %} (one way){% endif %}
+                            · {{ f.adults }} passenger{{ '' if f.adults == 1 else 's' }} · {{ f.when }}
+                        </div>
+                    </div>
+                    {% if f.url %}<a class="btn btn-outline btn-sm" href="{{ f.url }}">Open {{ f.hospital }}</a>{% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p><strong>No flight searches yet.</strong></p>
+                    <p>Open a hospital and press “Search flights”. Your searches appear here.</p></div>
+            {% endif %}
+        {% endif %}
+    </section>
+
+    <div class="history-actions">
+        <form method="post" action="{{ url_for('history.history_clear') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="kind" value="{{ tab }}">
+            <button type="submit" class="btn btn-outline btn-sm">Clear this list</button>
+        </form>
+        <form method="post" action="{{ url_for('history.history_clear') }}"
+              onsubmit="return confirm('Clear all of your history?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="kind" value="all">
+            <button type="submit" class="btn btn-ghost btn-sm">Clear all history</button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

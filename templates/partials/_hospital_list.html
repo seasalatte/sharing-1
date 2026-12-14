@@ -1,0 +1,18 @@
+{% from "partials/_icons.html" import icon %}
+{% if note %}<p class="muted h-listnote">{{ note }}</p>{% endif %}
+{% for h in hospitals %}
+<a class="h-item" href="{{ url_for('hospital_detail_route', hospital_name=h.name) }}">
+    <span class="h-thumb">
+        <img src="{{ h.picurl if h.picurl else url_for('static', filename='images/picplaceholder.jpg') }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+    </span>
+    <span class="h-body">
+        <span class="h-name">{{ h.name }}{% if h.is_jci %}<span class="badge">JCI</span>{% endif %}</span>
+        <span class="h-meta">{{ h.city }} · ★ {{ h.rating if h.rating else '–' }} ({{ h.reviews_count or 0 }} reviews)</span>
+        {% if h.majors %}<span class="h-meta h-majors">{{ h.majors }}</span>{% endif %}
+        {% if h.note %}<span class="h-meta h-note">{{ h.note }}</span>{% endif %}
+    </span>
+    <span class="h-arrow">{{ icon('arrow', 16) }}</span>
+</a>
+{% else %}
+<p class="muted">No hospitals found.</p>
+{% endfor %}

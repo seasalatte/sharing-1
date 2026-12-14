@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<article>
+  <header>
+    <h3>{{ title }}</h3>
+  </header>
+
+  <form method="POST">
+    <fieldset>
+      <label>Username
+        <input type="text" value="{{ user.username }}" disabled>
+        <small style="color:var(--muted-color);">Username cannot be modified</small>
+      </label>
+
+      <label>Email
+        <input type="email" name="email" value="{{ user.email }}" required>
+      </label>
+
+      <label>Phone
+        <input type="tel" name="phone" value="{{ user.phone }}" placeholder="0912345678" pattern="09\d{8}">
+      </label>
+
+      <label>Password
+        <input type="password" name="password" placeholder="******" minlength="6" maxlength="16">
+        <small style="color:var(--muted-color);">6~16 characters, leave empty to keep current</small>
+      </label>
+
+      <label>Birth Date
+        <input type="date" name="birthdate" value="{{ user.birthdate }}" required>
+      </label>
+    </fieldset>
+
+    <button type="submit">Update Information</button>
+    <a href="{{ request.referrer or url_for('announcement') }}" class="secondary outline">Cancel</a>
+  </form>
+</article>
+{% endblock %}

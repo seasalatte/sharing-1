@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="card auth-card text-center">
+        <h1>{{ title }}</h1>
+        <p class="muted">{{ message }}</p>
+        <div style="display:flex; gap:.75rem; justify-content:center; margin-top:1.25rem; flex-wrap:wrap;">
+            <a href="javascript:history.back()" class="btn btn-outline">← Back</a>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

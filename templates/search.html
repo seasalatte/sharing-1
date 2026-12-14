@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "partials/_icons.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{# Filters carried across pagination links (None values are dropped from the URL) #}
+{% set page_args = {
+    'q': q or none,
+    'city': selected_city or none,
+    'category_2': selected_category_2 or none,
+    'sort_by': selected_sort,
+    'jci_only': ('on' if jci_only else none),
+    'depart_date': depart_date or none,
+    'return_date': return_date or none
+} %}
+{# Dates passed on to the hospital detail page #}
+{% set date_args = {'depart_date': depart_date or none, 'return_date': return_date or none} %}
+
+<div class="page-head">
+    <h1>Find Medical Providers</h1>
+    <p>Search by name, specialty or city, then open a hospital to plan your trip.</p>
+</div>
+
+{% if recent_searches %}
+<div class="recent-row">
+    <span class="muted">Recent searches:</span>
+    {% for s in recent_searches %}<a class="city-chip" href="{{ s.url }}">{{ s.label }}</a>{% endfor %}
+    <a class="link-btn" href="{{ url_for('history.history_page', tab='searches') }}">See all</a>
+</div>
+{% endif %}
+
+<form method="get" action="{{ url_for('search_hospitals') }}" class="card">
+    <div class="filter-grid">
+        <div class="filter-group span-all">
+            <label for="q">Search</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Hospital, specialty, city or address">
+        </div>
+
+        <div class="filter-group">
+            <label for="city">City</label>
+            <select id="city" name="city">
+                <option value="">All cities</option>
+                {% for c in db_city_options %}
+                    <option value="{{ c|lower }}" {% if selected_city == c|lower %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="category_2">Specialty</label>
+            <select id="category_2" name="category_2">
+                <option value="">All specialties</option>
+                {% for m in db_spec2_options %}
+                    <option value="{{ m|lower }}" {% if selected_category_2 == m|lower %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="sort_by">Sort by</label>
+            <select id="sort_by" name="sort_by">
+                <option value="w_score" {% if selected_sort == 'w_score' %}selected{% endif %}>Recommended</option>
+                <option value="popularity" {% if selected_sort == 'popularity' %}selected{% endif %}>Popularity</option>
+                <option value="top_rated" {% if selected_sort == 'top_rated' %}selected{% endif %}>Top rated</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Travel dates are not a filter: they prefill the flight search on the hospital page -->
+    <div class="filter-grid two-col">
+        <div class="filter-group">
+            <label for="depart_date">Departure date <span class="muted">(optional)</span></label>
+            <input type="date" id="depart_date" name="depart_date" min="{{ today }}" value="{{ depart_date }}">
+        </div>
+        <div class="filter-group">
+            <label for="return_date">Return date <span class="muted">(optional)</span></label>
+            <input type="date" id="return_date" name="return_date" min="{{ depart_date or today }}" value="{{ return_date }}">
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <label class="check-row" for="jci_only">
+            <input type="checkbox" id="jci_only" name="jci_only" {% if jci_only %}checked{% endif %}> JCI accredited only
+        </label>
+        <div style="display:flex; gap:.6rem;">
+            <a class="btn btn-ghost" href="{{ url_for('search_hospitals') }}">Reset</a>
+            <button type="submit" class="btn btn-primary">Apply filters</button>
+        </div>
+    </div>
+</form>
+
+<div class="results-head">
+    <h2>Results</h2>
+    <span class="muted">{{ total_hospitals }} hospital{{ '' if total_hospitals == 1 else 's' }}</span>
+</div>
+
+{% if hospitals %}
+    <div class="result-list">
+        {% for h in hospitals %}
+        <article class="result-card">
+            <div class="result-thumb">
+                <img src="{{ h.picurl if h.picurl else url_for('static', filename='images/picplaceholder.jpg') }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+
+            <div class="result-body">
+                <h3>
+                    <a href="{{ url_for('hospital_detail_route', hospital_name=h.name, **date_args) }}">{{ h.name }}</a>
+                    {% if h.is_jci %}<span class="badge">JCI</span>{% endif %}
+                </h3>
+                {% if h.is_jci and h.certification %}<p><strong>Certifications:</strong> {{ h.certification }}</p>{% endif %}
+                {% if h.majors %}<p><strong>Majors:</strong> {{ h.majors }}</p>{% endif %}
+                <p>{{ h.address }}{% if h.city %} ({{ h.city }}){% endif %}</p>
+                <p>★ {{ h.rating if h.rating else '–' }} ({{ h.reviews_count or 0 }} reviews)</p>
+                {% if h.website %}<p><a href="{{ h.website }}" target="_blank" rel="noopener">{{ h.website }}</a></p>{% endif %}
+            </div>
+
+            <a class="btn btn-outline" href="{{ url_for('hospital_detail_route', hospital_name=h.name, **date_args) }}">View details {{ icon('arrow', 16) }}</a>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+        {% if current_page > 1 %}
+            <a class="btn btn-outline pager-btn" href="{{ url_for('search_hospitals', page=current_page - 1, **page_args) }}">← Prev</a>
+        {% endif %}
+        {% for p in page_range %}
+            {% if p == current_page %}
+                <span class="pager-current">{{ p }}</span>
+            {% else %}
+                <a class="btn btn-outline pager-btn" href="{{ url_for('search_hospitals', page=p, **page_args) }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if current_page < total_pages %}
+            <a class="btn btn-outline pager-btn" href="{{ url_for('search_hospitals', page=current_page + 1, **page_args) }}">Next →</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+{% else %}
+    <div class="empty-state card">
+        <p><strong>No hospitals match your filters.</strong></p>
+        <p>Try removing a filter or searching for something else.</p>
+        <a class="btn btn-outline" href="{{ url_for('search_hospitals') }}">Reset filters</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Return date can't be earlier than the departure date
+    (function () {
+        var dep = document.getElementById('depart_date');
+        var ret = document.getElementById('return_date');
+        dep.addEventListener('change', function () {
+            ret.min = dep.value || dep.min;
+            if (ret.value && ret.value < dep.value) ret.value = '';
+        });
+    })();
+</script>
+{% endblock %}

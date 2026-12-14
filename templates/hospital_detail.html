@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "partials/_icons.html" import icon %}
+{% block title %}{{ hospital.name }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
+{% endblock %}
+
+{% block content %}
+<div class="detail">
+
+    <a class="back-link" href="{{ url_for('search_hospitals') }}">{{ icon('back', 16) }} Back to search</a>
+
+    <!-- Overview -->
+    <section class="card detail-head">
+        <div class="detail-img">
+            <img src="{{ hospital.picurl if hospital.picurl else url_for('static', filename='images/picplaceholder.jpg') }}"
+                 alt="{{ hospital.name }}" referrerpolicy="no-referrer">
+        </div>
+        <div>
+            <h1>{{ hospital.name }}</h1>
+            {% if hospital.is_jci %}
+                <span class="jci-badge">JCI Accredited</span>
+                {% if hospital.certification %}<span class="muted" style="font-size:.85rem; margin-left:.4rem;">{{ hospital.certification }}</span>{% endif %}
+            {% endif %}
+            <p class="detail-rating">★ {{ hospital.rating }} <span class="muted">({{ hospital.reviews_count }} reviews)</span></p>
+        </div>
+    </section>
+
+    <!-- Details -->
+    <section class="card">
+        <div class="info-grid">
+            <div class="info-item wide"><span>Address</span><strong>{{ hospital.address }}, {{ hospital.city }}</strong></div>
+            {% if hospital.telp %}<div class="info-item"><span>Telephone</span><strong>+{{ hospital.telp }}</strong></div>{% endif %}
+            {% if hospital.openhour %}<div class="info-item"><span>Open hours</span><strong>{{ hospital.openhour }}</strong></div>{% endif %}
+            {% if hospital.closeday %}<div class="info-item"><span>Closed days</span><strong>{{ hospital.closeday }}</strong></div>{% endif %}
+            {% if hospital.majors %}<div class="info-item wide"><span>Majors</span><strong>{{ hospital.majors }}</strong></div>{% endif %}
+            {% if hospital.website %}<div class="info-item wide"><span>Website</span><a href="{{ hospital.website }}" target="_blank" rel="noopener">{{ hospital.website }}</a></div>{% endif %}
+        </div>
+    </section>
+
+    <!-- Map -->
+    <section class="card">
+        <div class="card-title">
+            <h2>Getting there</h2>
+            <button type="button" id="btn-get-route" class="btn btn-primary btn-sm">
+                {{ 'Show my route' if user_location else 'Get route from my location' }}
+            </button>
+        </div>
+        <div id="map"
+             data-name="{{ hospital.name }}"
+             data-address="{{ hospital.address }}, {{ hospital.city }}"
+             data-lat="{{ hospital.lat if hospital.lat is not none else '' }}"
+             data-lon="{{ hospital.lon if hospital.lon is not none else '' }}"
+             data-user-lat="{{ user_location.lat if user_location else '' }}"
+             data-user-lon="{{ user_location.lon if user_location else '' }}"></div>
+        <p id="route-status" class="route-status"></p>
+    </section>
+
+    <!-- Flights (flights.js + /api/flights/*). Nothing is searched until you press the button. -->
+    <section id="flight-panel" class="card flight-panel"
+             data-dest-options='{{ dest_options | tojson }}'
+             data-origin-default='{{ origin_default | tojson }}'
+             data-origin-options='{{ origin_options | tojson }}'
+             data-recent-flights='{{ recent_flights | tojson }}'
+             data-today="{{ today }}"
+             data-prefill-depart="{{ prefill_depart }}"
+             data-prefill-return="{{ prefill_return }}">
+        <h3>✈️ Find flights</h3>
+
+        <div id="fl-recent" class="recent-row" hidden></div>
+
+        <form id="flight-form" novalidate>
+            <div class="flight-grid">
+                <div class="filter-group">
+                    <label for="fl-origin">From</label>
+                    <div class="picker-box">
+                        <input type="text" id="fl-origin" autocomplete="off" placeholder="City or airport, e.g. Taipei">
+                        <div id="fl-origin-list" class="airport-list"></div>
+                    </div>
+                    <div class="chip-row">
+                        <button type="button" id="fl-locate" class="chip">📍 Use my location</button>
+                        <span id="fl-origin-chips" class="chip-row"></span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="fl-dest">To</label>
+                    <div class="picker-box">
+                        <input type="text" id="fl-dest" autocomplete="off" placeholder="Arrival airport">
+                        <div id="fl-dest-list" class="airport-list"></div>
+                    </div>
+                    <div class="chip-row"><span id="fl-dest-chips" class="chip-row"></span></div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="fl-depart">Departure date</label>
+                    <input type="date" id="fl-depart">
+                </div>
+
+                <div class="filter-group">
+                    <label for="fl-return">Return date (optional)</label>
+                    <input type="date" id="fl-return">
+                    <small class="flight-sub">Leave empty for a one-way flight.</small>
+                </div>
+            </div>
+
+            <button type="submit" id="fl-search" class="btn btn-primary">Search flights</button>
+        </form>
+
+        <p id="fl-status" class="flight-status"></p>
+
+        <div class="flight-toolbar">
+            <div class="filter-group">
+                <label for="fl-sort">Sort by</label>
+                <select id="fl-sort">
+                    <option value="cheapest">Cheapest</option>
+                    <option value="fastest">Fastest</option>
+                    <option value="fewest">Fewest stops</option>
+                    <option value="earliest">Earliest departure</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="fl-adults">Passengers</label>
+                <select id="fl-adults">
+                    <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                    <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                </select>
+            </div>
+            <label class="filter-check" for="fl-direct">
+                <input type="checkbox" id="fl-direct"> Direct flights only
+            </label>
+        </div>
+
+        <div id="fl-results"></div>
+        <div id="fl-pager" class="flight-pager"></div>
+
+        <p class="flight-note">
+            Flight data comes from Google Flights. Prices and availability change quickly, so please
+            confirm the final price on the booking site.
+        </p>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
+<script src="{{ url_for('static', filename='js/hospital_map.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/flights.js') }}" defer></script>
+{% endblock %}

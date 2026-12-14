@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "partials/_icons.html" import icon %}
+{% set minimal_nav = true %}
+{% block title %}Sign up{% endblock %}
+
+{% macro error(name) %}{% if errors.get(name) %}<span class="field-error">{{ errors.get(name) }}</span>{% endif %}{% endmacro %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <h1>Sign up</h1>
+
+        {% if errors.get('form') %}<div class="flash flash-error">{{ errors.get('form') }}</div>{% endif %}
+
+        <form method="post" id="register-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{ values.username }}" autocomplete="username"
+                       required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" {% if errors.get('username') %}aria-invalid="true"{% endif %}>
+                {{ error('username') }}
+                <span class="field-hint">3–20 letters, numbers or underscores.</span>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8" {% if errors.get('password') %}aria-invalid="true"{% endif %}>
+                {{ error('password') }}
+                <span class="field-hint">At least 8 characters.</span>
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">Re-enter password</label>
+                <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required {% if errors.get('confirm_password') %}aria-invalid="true"{% endif %}>
+                {{ error('confirm_password') }}
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ values.email }}" autocomplete="email" required {% if errors.get('email') %}aria-invalid="true"{% endif %}>
+                {{ error('email') }}
+            </div>
+
+            <div class="field">
+                <label for="country">Country</label>
+                <select id="country" name="country" required {% if errors.get('country') %}aria-invalid="true"{% endif %}>
+                    {% for c in countries %}
+                        <option value="{{ c.c }}" {% if values.country == c.c %}selected{% endif %}>{{ c.n }}</option>
+                    {% endfor %}
+                </select>
+                {{ error('country') }}
+            </div>
+
+            <div class="field">
+                <label for="address">Address <span class="muted">(optional)</span></label>
+                <div class="input-with-btn">
+                    <input type="text" id="address" name="address" value="{{ values.address }}" maxlength="300" autocomplete="street-address">
+                    <button type="button" id="btn-pin" class="icon-btn" aria-label="Use my current location" title="Use my current location">{{ icon('pin', 18) }}</button>
+                </div>
+                <span class="field-hint" id="pin-msg">Used to suggest your nearest departure airport. Leave it empty if you prefer.</span>
+                <input type="hidden" id="latitude" name="latitude" value="{{ values.latitude }}">
+                <input type="hidden" id="longitude" name="longitude" value="{{ values.longitude }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+
+        <div class="auth-foot">
+            <a class="back-link" href="{{ url_for('index') }}" style="margin:0">{{ icon('back', 16) }} Back</a>
+            <span class="muted">Already have an account?
+                <a href="{{ url_for('auth.login', next=(next_url or none)) }}"><strong>Log in</strong></a></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/register.js') }}" defer></script>
+{% endblock %}

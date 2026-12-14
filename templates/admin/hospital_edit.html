@@ -1,0 +1,117 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Edit {{ info.name }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ back }}">← Back to the list</a></p>
+<h1>{{ info.name }}</h1>
+
+{% for e in errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+
+<article class="admin-readonly">
+    <div><span>City</span><strong>{{ info.city or '–' }}</strong></div>
+    <div><span>Majors</span><strong>{{ info.majors or '–' }}</strong></div>
+    <div><span>JCI</span><strong>{{ info.certification or 'No' }}</strong></div>
+    <div><span>Recommendation score</span><strong>{{ info.w_score if info.w_score is not none else '–' }}</strong></div>
+</article>
+<p class="admin-hint">The name, city, majors, JCI status and score are not editable here.</p>
+
+<form method="post" id="hospital-form"
+      data-geocode-url="{{ url_for('admin.api_geocode') }}"
+      data-airports-url="{{ url_for('admin.api_nearest_airports') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="name" value="{{ info.name }}">
+    <input type="hidden" name="back" value="{{ back }}">
+
+    <fieldset>
+        <legend>Contact &amp; hours</legend>
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address" value="{{ v.address }}" maxlength="500">
+
+        <div class="form-row">
+            <div>
+                <label for="telp">Telephone (digits only, with country code)</label>
+                <input type="text" id="telp" name="telp" value="{{ v.telp }}" inputmode="numeric">
+            </div>
+            <div>
+                <label for="openhour">Open hours</label>
+                <input type="text" id="openhour" name="openhour" value="{{ v.openhour }}">
+            </div>
+            <div>
+                <label for="closeday">Closed days</label>
+                <input type="text" id="closeday" name="closeday" value="{{ v.closeday }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div>
+                <label for="ratings">Rating (0–5)</label>
+                <input type="text" id="ratings" name="ratings" value="{{ v.ratings }}" inputmode="decimal">
+            </div>
+            <div>
+                <label for="review">Number of reviews</label>
+                <input type="text" id="review" name="review" value="{{ v.review }}" inputmode="numeric">
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Links</legend>
+        <label for="url">Website</label>
+        <input type="text" id="url" name="url" value="{{ v.url }}" placeholder="https://...">
+        <label for="picurl">Picture URL</label>
+        <input type="text" id="picurl" name="picurl" value="{{ v.picurl }}" placeholder="https://...">
+        <img id="pic-preview" class="pic-preview" alt="Picture preview" {% if not v.picurl %}hidden{% endif %}
+             {% if v.picurl %}src="{{ v.picurl }}"{% endif %} referrerpolicy="no-referrer">
+    </fieldset>
+
+    <fieldset>
+        <legend>Location</legend>
+        <div class="form-row">
+            <div>
+                <label for="latitude">Latitude</label>
+                <input type="text" id="latitude" name="latitude" value="{{ v.latitude }}" inputmode="decimal">
+            </div>
+            <div>
+                <label for="longitude">Longitude</label>
+                <input type="text" id="longitude" name="longitude" value="{{ v.longitude }}" inputmode="decimal">
+            </div>
+        </div>
+        <div class="helper-row">
+            <button type="button" id="btn-geocode" class="admin-secondary">📍 Look up from address</button>
+            <a id="map-link" href="#" target="_blank" rel="noopener" hidden>Open in Google Maps ↗</a>
+        </div>
+        <p id="geo-msg" class="admin-hint"></p>
+    </fieldset>
+
+    <fieldset>
+        <legend>Airports (3-letter codes, e.g. KUL)</legend>
+        <div class="form-row">
+            <div>
+                <label for="nearest_airport_id">Nearest airport</label>
+                <input type="text" id="nearest_airport_id" name="nearest_airport_id" value="{{ v.nearest_airport_id }}" maxlength="3">
+            </div>
+            <div>
+                <label for="nearest_domestic_airport_id">Nearest domestic</label>
+                <input type="text" id="nearest_domestic_airport_id" name="nearest_domestic_airport_id" value="{{ v.nearest_domestic_airport_id }}" maxlength="3">
+            </div>
+            <div>
+                <label for="nearest_international_airport_id">Nearest international</label>
+                <input type="text" id="nearest_international_airport_id" name="nearest_international_airport_id" value="{{ v.nearest_international_airport_id }}" maxlength="3">
+            </div>
+        </div>
+        <div class="helper-row">
+            <button type="button" id="btn-airports" class="admin-secondary">✈️ Suggest airports from coordinates</button>
+        </div>
+        <p id="airport-msg" class="admin-hint"></p>
+    </fieldset>
+
+    <div class="form-actions">
+        <button type="submit" class="admin-primary">Save changes</button>
+        <a href="{{ back }}" role="button" class="admin-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

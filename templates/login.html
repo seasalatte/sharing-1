@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "partials/_icons.html" import icon %}
+{% set minimal_nav = true %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <h1>Log in</h1>
+
+        {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+
+        <form method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{ username }}" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
+        </form>
+
+        <div class="auth-foot">
+            <a class="back-link" href="{{ url_for('index') }}" style="margin:0">{{ icon('back', 16) }} Back</a>
+            <span class="muted">Don't have an account?
+                <a href="{{ url_for('auth.register', next=(next_url or none)) }}"><strong>Sign up</strong></a></span>
+        </div>
+    </div>
+</div>
+{% endblock %}

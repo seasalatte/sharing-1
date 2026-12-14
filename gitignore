@@ -1,0 +1,30 @@
+# ---- Secrets: NEVER commit these ------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Old plain-text user file (the site now stores users in the database) --
+/data/users.json
+
+# ---- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+env/
+venv/
+.venv/
+
+# ---- Database dumps and logs -------------------------------------------------
+*.dump
+data.sql
+*.log
+
+# ---- Editor / operating system ----------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- Your own folders that the website does not need --------------------------
+draft/

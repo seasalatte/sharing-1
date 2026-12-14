@@ -1,0 +1,58 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Hospitals{% endblock %}
+
+{% block content %}
+{# Keeps the search and filter when moving between pages #}
+{% set list_args = {'q': q or none, 'filter': (filter_key if filter_key != 'all' else none)} %}
+
+<h1>Hospitals <small>({{ total }})</small></h1>
+
+<form method="get" class="admin-toolbar">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name...">
+    <select name="filter">
+        {% for key, label in filters.items() %}
+            <option value="{{ key }}" {% if key == filter_key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="admin-primary">Search</button>
+</form>
+
+{% if rows %}
+<div class="table-wrap">
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Hospital</th><th>City</th><th>Coordinates</th><th>Intl. airport</th>
+            <th>Picture</th><th>Rating</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+        <tr>
+            <td>
+                <strong>{{ r.name }}</strong>
+                {% if r.is_jci %}<span class="badge badge-ok">JCI</span>{% endif %}
+            </td>
+            <td>{{ r.city }}</td>
+            <td>{% if r.has_coords %}<span class="badge badge-ok">OK</span>{% else %}<span class="badge badge-warn">Missing</span>{% endif %}</td>
+            <td>{% if r.airport %}{{ r.airport }}{% else %}<span class="badge badge-warn">Missing</span>{% endif %}</td>
+            <td>{% if r.has_pic %}<span class="badge badge-ok">OK</span>{% else %}<span class="badge badge-warn">Missing</span>{% endif %}</td>
+            <td>{{ r.rating if r.rating is not none else '–' }}</td>
+            <td><a role="button" class="admin-small" href="{{ url_for('admin.hospital_edit', name=r.name, back=request.full_path.rstrip('?')) }}">Edit</a></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if pages > 1 %}
+<div class="admin-pager">
+    {% if page > 1 %}<a class="admin-small" role="button" href="{{ url_for('admin.hospitals', page=page - 1, **list_args) }}">← Prev</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="admin-small" role="button" href="{{ url_for('admin.hospitals', page=page + 1, **list_args) }}">Next →</a>{% endif %}
+</div>
+{% endif %}
+{% else %}
+<p>No hospitals match.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "partials/_icons.html" import icon %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="home">
+
+    <div class="home-main">
+        {% if current_user %}
+        <!-- ===== Logged in ===== -->
+        <section>
+            <p class="eyebrow">Welcome back, {{ current_user.username }}</p>
+            <h1 class="hero-title">What kind of care are you looking for?</h1>
+            <p class="hero-sub">Browse trusted hospitals in Malaysia, compare your options and plan your flights.</p>
+            <a class="btn btn-primary btn-lg" href="{{ url_for('search_hospitals') }}">Find a Hospital {{ icon('arrow') }}</a>
+        </section>
+
+        <section>
+            <div class="card">
+                <div class="card-title">
+                    <h2>Recommended hospitals</h2>
+                    <select id="sort-select" class="sort-select" aria-label="Sort hospitals">
+                        <option value="for_you" {{ 'selected' if default_sort == 'for_you' }}>For you</option>
+                        <option value="w_score" {{ 'selected' if default_sort == 'w_score' }}>Recommended</option>
+                        <option value="popularity">Popularity</option>
+                        <option value="top_rated">Top rated</option>
+                    </select>
+                </div>
+                <div id="top-list" class="h-list scroll">
+                    {% include "partials/_hospital_list.html" %}
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Explore cities</h2>
+            <div class="chips">
+                {% for city in db_cities %}
+                    <a class="city-chip" href="{{ url_for('search_hospitals', city=city|lower) }}">{{ city }}</a>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% else %}
+        <!-- ===== Logged out ===== -->
+        <section>
+            <h1 class="hero-title">馬來西亞觀光醫療推薦系統</h1>
+            <p class="hero-sub">Find trusted hospitals in Malaysia, compare your options and plan your flights, all in one place.</p>
+            <a class="btn btn-primary btn-lg" href="{{ url_for('search_hospitals') }}">Get Started {{ icon('arrow') }}</a>
+            <p class="hero-note">Hospital details and flight search need a free account.</p>
+        </section>
+
+        <section class="cols-2">
+            <div>
+                <h3>Top hospitals</h3>
+                <ul class="link-list">
+                    {% for h in hospitals %}
+                    <li>
+                        <a href="{{ url_for('hospital_detail_route', hospital_name=h.name) }}">{{ h.name }}</a>
+                        <small>{{ h.city }} · ★ {{ h.rating if h.rating else '–' }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h3>Explore cities</h3>
+                <div class="chips">
+                    {% for city in db_cities %}
+                        <a class="city-chip" href="{{ url_for('search_hospitals', city=city|lower) }}">{{ city }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section>
+            <h2>How it works</h2>
+            <div class="steps">
+                <div class="step"><span class="step-num">1</span><div><strong>Find a hospital</strong><p>Filter by city, specialty and accreditation, or search by name.</p></div></div>
+                <div class="step"><span class="step-num">2</span><div><strong>Plan your trip</strong><p>See the hospital on the map and compare flights by price or travel time.</p></div></div>
+                <div class="step"><span class="step-num">3</span><div><strong>Book directly</strong><p>Go straight to the airline or booking site when you are ready.</p></div></div>
+            </div>
+        </section>
+    </div>
+
+    <aside class="home-globe">
+        <div id="globe" class="globe-wrap"
+             data-config='{{ globe | tojson }}'
+             data-land-url="{{ url_for('static', filename='data/land.json') }}"></div>
+        <div class="globe-legend">
+            <span><i class="dot dot-user"></i> {{ 'Your country' if current_user else 'Starting point: ' ~ globe.user.name }}</span>
+            <span><i class="dot dot-available"></i> Hospital data available</span>
+            <span><i class="dot dot-planned"></i> Coming soon</span>
+        </div>
+    </aside>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/d3.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/globe.js') }}" defer></script>
+{% if current_user %}<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>{% endif %}
+{% endblock %}
