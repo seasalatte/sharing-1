@@ -7,7 +7,6 @@ from psycopg2 import OperationalError
 from flask import Flask, abort, jsonify, render_template, request, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-# Load secrets from the .env file BEFORE importing our own modules
 load_dotenv()
 
 from admin import admin_bp  # noqa: E402
@@ -36,20 +35,18 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(days=7),   # visitors stay logged in for a week
 )
 
-# On a host such as Render the site sits behind a proxy. Without this, every visitor would
-# look like the same IP address to the login lock-out and the rate limits.
 if os.environ.get("BEHIND_PROXY") == "1":
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
-app.register_blueprint(admin_bp)   # 後台: everything under /admin (see admin.py)
-app.register_blueprint(auth_bp)    # /login, /register, /logout (see auth.py)
-app.register_blueprint(history_bp) # /history (see history.py)
+app.register_blueprint(admin_bp)   
+app.register_blueprint(auth_bp)    
+app.register_blueprint(history_bp) 
 app.add_template_filter(time_ago, "time_ago")
 
 try:
     ensure_users_table()
     ensure_history_tables()
-except Exception as err:  # the site still starts; sign-up just won't work until the DB is reachable
+except Exception as err:  
     print("Could not create the users table:", err)
 
 
@@ -64,7 +61,7 @@ flight_limiter = RateLimiter(20, 600)  # flight requests per logged-in user per 
 
 
 # ---------------------------------------------------------------------------
-# Security: CSRF for every POST (the admin panel has its own check) + friendly errors
+# Security: CSRF for every POST
 # ---------------------------------------------------------------------------
 @app.context_processor
 def inject_globals():
@@ -180,7 +177,6 @@ def index():
         cur.close()
         conn.close()
 
-    # Users with history start on "For you"; everyone else on "Recommended"
     default_sort = "w_score"
     if user:
         for_you = recommend_for_user(user["id"], 10)
@@ -243,8 +239,6 @@ def search_hospitals():
 
     per_page = 10
 
-    # WHERE filters rows before grouping; HAVING filters after grouping,
-    # so a hospital keeps ALL its majors even when filtering by one specialty or a text search.
     where = ["m.hospital IS NOT NULL"]
     where_params = []
     having = []
@@ -299,7 +293,6 @@ def search_hospitals():
     start = (page - 1) * per_page
     hospitals_paginated = all_hospitals[start:start + per_page]
 
-    # History (logged-in users only; page 1 only, so paging doesn't fill it up)
     user = current_user()
     recent_searches = []
     if user:
@@ -354,7 +347,6 @@ def hospital_detail_route(hospital_name):
         if row:
             dest_options = build_destination_options(cur, hospital_name)
 
-            # Saved at sign-up, so the flight panel and the map don't have to work these out again
             profile = get_user_profile(cur, user["id"]) or {}
             has_location = profile.get("lat") is not None and profile.get("lon") is not None
             if has_location:
@@ -364,14 +356,12 @@ def hospital_detail_route(hospital_name):
                 country = country_by_code(profile.get("country"))
                 ref = (country["lat"], country["lon"]) if country else None
 
-            # Saved airport first, then the other airports nearest to the user (quick-pick buttons)
             nearby = nearest_international_airports(cur, ref[0], ref[1], 4) if ref else []
             saved = profile.get("airport") or (nearby[0] if nearby else DEFAULT_ORIGIN)
             codes = preferred_order([saved] + [c for c in nearby if c != saved])
             origin_options = airports_by_codes(cur, codes) or airports_by_codes(cur, [DEFAULT_ORIGIN])
             origin_default = origin_options[0] if origin_options else None
 
-            # Recent flight searches, as buttons that fill in the form (nothing is searched automatically)
             raw = get_recent_flights(user["id"], 12)
             codes = list({c for f in raw for c in (f["origin"].strip(), f["destination"].strip())})
             known = {a["id"]: a for a in airports_by_codes(cur, codes)}
@@ -423,7 +413,7 @@ def hospital_detail_route(hospital_name):
 
 
 # ---------------------------------------------------------------------------
-# APIs: search suggestions and airports
+# APIs: search sugs and airports
 # ---------------------------------------------------------------------------
 @app.route("/api/suggest")
 def api_suggest():
@@ -510,7 +500,7 @@ def api_nearest_airports():
 
 
 # ---------------------------------------------------------------------------
-# APIs: flights (SerpApi, see flights.py). Login required: every search costs a credit.
+# APIs: flights (SerpApi)
 # ---------------------------------------------------------------------------
 @app.route("/api/flights/search", methods=["POST"])
 @login_required_api

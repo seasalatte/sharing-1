@@ -11,7 +11,7 @@
         <section>
             <p class="eyebrow">Welcome back, {{ current_user.username }}</p>
             <h1 class="hero-title">What kind of care are you looking for?</h1>
-            <p class="hero-sub">Browse trusted hospitals in Malaysia, compare your options and plan your flights.</p>
+            <p class="hero-sub">Browse trusted hospitals, compare your options and plan your flights.</p>
             <a class="btn btn-primary btn-lg" href="{{ url_for('search_hospitals') }}">Find a Hospital {{ icon('arrow') }}</a>
         </section>
 
@@ -44,10 +44,10 @@
         {% else %}
         <!-- ===== Logged out ===== -->
         <section>
-            <h1 class="hero-title">馬來西亞觀光醫療推薦系統</h1>
-            <p class="hero-sub">Find trusted hospitals in Malaysia, compare your options and plan your flights, all in one place.</p>
+            <h1 class="hero-title">觀光醫療推薦系統</h1>
+            <p class="hero-sub">Find trusted hospitals, compare your options and plan your flights.</p>
             <a class="btn btn-primary btn-lg" href="{{ url_for('search_hospitals') }}">Get Started {{ icon('arrow') }}</a>
-            <p class="hero-note">Hospital details and flight search need a free account.</p>
+            <p class="hero-note">Log in for hospital details and flight search.</p>
         </section>
 
         <section class="cols-2">
@@ -88,7 +88,7 @@
              data-config='{{ globe | tojson }}'
              data-land-url="{{ url_for('static', filename='data/land.json') }}"></div>
         <div class="globe-legend">
-            <span><i class="dot dot-user"></i> {{ 'Your country' if current_user else 'Starting point: ' ~ globe.user.name }}</span>
+            <span><i class="dot dot-user"></i> {{'Departing from: ' ~ globe.user.name }}</span>
             <span><i class="dot dot-available"></i> Hospital data available</span>
             <span><i class="dot dot-planned"></i> Coming soon</span>
         </div>

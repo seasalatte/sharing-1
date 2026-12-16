@@ -1,4 +1,4 @@
-"""Hospital queries shared by the home, search, detail and history pages."""
+"""Hospital queries"""
 
 # One SELECT shared by the home, search and detail pages
 BASE_SELECT = """
@@ -38,7 +38,6 @@ TOP_SORTS = {
 
 
 def format_phone(value):
-    """The database stores phone numbers as numbers (60374919191.0); show digits only."""
     if value is None or value == "":
         return None
     try:

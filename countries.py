@@ -1,4 +1,4 @@
-"""Country data for the globe and the sign-up form."""
+"""Country data for the globe"""
 import json
 import os
 
@@ -13,7 +13,6 @@ _countries = None
 
 
 def load_countries():
-    """List of {"c": ISO code, "n": name, "lat": .., "lon": ..}, sorted by name."""
     global _countries
     if _countries is None:
         path = os.path.join(os.path.dirname(__file__), "static", "data", "countries.json")
@@ -28,7 +27,6 @@ def country_by_code(code):
 
 
 def globe_config(user_country_code):
-    """Everything globe.js needs, with coordinates already looked up."""
     def pack(code):
         c = country_by_code(code)
         return {"code": c["c"], "name": c["n"], "lat": c["lat"], "lon": c["lon"]} if c else None
@@ -46,7 +44,6 @@ HUB_PREFERENCE = {"TSA": "TPE"}   # Taipei Songshan -> Taiwan Taoyuan
 
 
 def preferred_order(codes):
-    """Put the main hub first when the nearest airport is a secondary one."""
     if codes and codes[0] in HUB_PREFERENCE and HUB_PREFERENCE[codes[0]] in codes:
         hub = HUB_PREFERENCE[codes[0]]
         return [hub] + [c for c in codes if c != hub]
@@ -54,7 +51,7 @@ def preferred_order(codes):
 
 
 def nearest_international_airports(cur, lat, lon, n=4):
-    """IATA codes of the n international airports closest to a point (hub preference applied)."""
+    """IATA codes of the n international airports closest to a point"""
     cur.execute("SELECT id, latitude, longitude FROM airports "
                 "WHERE category = 'international' AND latitude IS NOT NULL AND longitude IS NOT NULL")
     rows = sorted(cur.fetchall(), key=lambda r: haversine_km(lat, lon, float(r[1]), float(r[2])))

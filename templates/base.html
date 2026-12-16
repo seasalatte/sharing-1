@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{% block title %}Hospital Finder{% endblock %} · 馬來西亞觀光醫療推薦系統</title>
+    <title>{% block title %}MTRS{% endblock %} · 觀光醫療推薦系統</title>
 
     <!-- Apply the saved theme before the page paints (no light/dark flash) -->
     <script>
@@ -27,7 +27,7 @@
     <header class="nav {{ 'nav-minimal' if minimal_nav }}">
         <div class="nav-inner">
             <a href="{{ url_for('index') }}" class="brand" aria-label="Hospital Finder home">
-                {{ logo() }}<span>Hospital Finder</span>
+                {{ logo() }}<span>MTRS</span>
             </a>
 
             {% if not minimal_nav %}
@@ -82,7 +82,7 @@
     </main>
 
     <footer class="footer">
-        <div>大手攜小手 --- 哈哈哈隊</div>
+        <div>--- Medical Tourism Recommender System ---</div>
     </footer>
 
     <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>

@@ -1,10 +1,5 @@
-"""Flight search through SerpApi's Google Flights engine.
+"""Flight search through SerpApi's Google Flights engine."""
 
-All provider-specific code lives in this file, so switching to another
-provider later only means rewriting search_flights() and get_booking_options().
-
-Set FLIGHTS_MOCK=1 in .env to use fake data (no SerpApi searches are spent).
-"""
 import datetime as dt
 import os
 import time
@@ -48,7 +43,7 @@ def _cache_set(key, value):
 
 
 def google_flights_url(origin, dest, depart, ret=None):
-    """A Google Flights page for this search (used as a fallback link)."""
+    """fallback link"""
     query = f"Flights from {origin} to {dest} on {depart}"
     query += f" through {ret}" if ret else " one way"
     return "https://www.google.com/travel/flights?" + urllib.parse.urlencode(
@@ -86,8 +81,6 @@ def _serpapi_get(params):
 # Normalising SerpApi's response into one simple shape for the front end
 # ---------------------------------------------------------------------------
 def _useful_extensions(extensions):
-    """Real SerpApi extensions also repeat the legroom and a per-leg CO2 line,
-    which we already show elsewhere, so drop those."""
     keep = []
     for text in extensions or []:
         low = str(text).lower()
